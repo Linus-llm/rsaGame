@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="da">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101513">
+    <title>RSA Escape Room</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="game.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="shell topbar-inner">
+            <span class="brand"><span class="brand-mark">RSA</span> Escape Room</span>
+            <button type="button" class="quiet-button" data-restart>Start forfra</button>
+        </div>
+    </header>
+
+    <main class="shell">
+        <div class="intro">
+            <h1>Knæk koden<span>.</span></h1>
+            <p>Døren er låst. Brug RSA til at finde den hemmelige adgangskode.</p>
+        </div>
+
+        <div class="game-layout">
+            <aside class="progress-panel" aria-labelledby="progress-title">
+                <h2 id="progress-title">Din progression</h2>
+                <div class="progress-summary">
+                    <span id="progress-count">0 af 5 gennemført</span>
+                    <progress id="progress-bar" aria-label="Gennemførte niveauer" value="0" max="5"></progress>
+                </div>
+                <ol class="levels" id="levels">
+                    <li aria-current="step"><span class="level-number">01</span><div>Primtal <span class="level-state">I gang</span></div></li>
+                    <li><span class="level-number">02</span><div>Offentlig nøgle <span class="level-state">Låst</span></div></li>
+                    <li><span class="level-number">03</span><div>Privat nøgle <span class="level-state">Låst</span></div></li>
+                    <li><span class="level-number">04</span><div>Hemmelig besked <span class="level-state">Låst</span></div></li>
+                    <li><span class="level-number">05</span><div>Åbn døren <span class="level-state">Låst</span></div></li>
+                </ol>
+            </aside>
+
+            <article class="challenge">
+                <p id="level-label" class="level-label">Niveau 1</p>
+                <section data-stage="1" aria-labelledby="prime-title">
+                    <h2 id="prime-title" tabindex="-1">Find primtallene</h2>
+                    <p class="lead">Vælg to forskellige primtal fra listen. De bliver dine værdier for <var>p</var> og <var>q</var>.</p>
+                    <form id="primes-form">
+                        <fieldset>
+                            <legend class="field-label">Vælg to tal</legend>
+                            <div class="number-grid">
+                                <label class="number-option"><input type="checkbox" name="prime" value="21"><span>21</span></label>
+                                <label class="number-option"><input type="checkbox" name="prime" value="29"><span>29</span></label>
+                                <label class="number-option"><input type="checkbox" name="prime" value="33"><span>33</span></label>
+                                <label class="number-option"><input type="checkbox" name="prime" value="37"><span>37</span></label>
+                                <label class="number-option"><input type="checkbox" name="prime" value="42"><span>42</span></label>
+                                <label class="number-option"><input type="checkbox" name="prime" value="49"><span>49</span></label>
+                                <label class="number-option"><input type="checkbox" name="prime" value="53"><span>53</span></label>
+                                <label class="number-option"><input type="checkbox" name="prime" value="61"><span>61</span></label>
+                                <label class="number-option"><input type="checkbox" name="prime" value="65"><span>65</span></label>
+                                <label class="number-option"><input type="checkbox" name="prime" value="77"><span>77</span></label>
+                                <label class="number-option"><input type="checkbox" name="prime" value="83"><span>83</span></label>
+                                <label class="number-option"><input type="checkbox" name="prime" value="91"><span>91</span></label>
+                            </div>
+                        </fieldset>
+                        <div class="actions">
+                            <span id="prime-count" class="selection-count" aria-live="polite">0 af 2 valgt</span>
+                            <button type="submit" class="primary">Tjek primtal <span aria-hidden="true">→</span></button>
+                        </div>
+                    </form>
+                </section>
+
+                <section data-stage="2" aria-labelledby="public-title" hidden>
+                    <h2 id="public-title" tabindex="-1">Byg din offentlige nøgle</h2>
+                    <p class="lead">Brug dine primtal til at beregne <var>n</var> og <var>φ(n)</var>, og vælg derefter en gyldig værdi for <var>e</var>.</p>
+                    <p id="chosen-primes" class="key-display"></p>
+                    <form id="public-form">
+                        <div class="input-grid">
+                            <label><span class="field-label">Modulus <var>n</var></span><input name="n" type="number" min="1" step="1" required><small>p × q</small></label>
+                            <label><span class="field-label">Totient <var>φ(n)</var></span><input name="phi" type="number" min="1" step="1" required><small>(p − 1) × (q − 1)</small></label>
+                            <label><span class="field-label">Eksponent <var>e</var></span><input name="e" type="number" min="2" step="1" required><small>1 &lt; e &lt; φ(n) og gcd(e, φ(n)) = 1</small></label>
+                        </div>
+                        <div class="actions"><button type="submit" class="primary">Tjek offentlig nøgle <span aria-hidden="true">→</span></button></div>
+                    </form>
+                </section>
+
+                <section data-stage="3" aria-labelledby="private-title" hidden>
+                    <h2 id="private-title" tabindex="-1">Find din private nøgle</h2>
+                    <p class="lead">Find den modulære inverse <var>d</var>, så <span class="formula">(e × d) mod φ(n) = 1</span>.</p>
+                    <p id="public-key" class="key-display"></p>
+                    <form id="private-form">
+                        <label class="single-input"><span class="field-label">Privat eksponent <var>d</var></span><input name="d" type="number" min="1" step="1" required></label>
+                        <details>
+                            <summary>Hint til at finde d</summary>
+                            <math class="hint-equation" display="block" aria-label="d er lig med k gange phi af n plus 1, divideret med e">
+                                <mi>d</mi><mo>=</mo>
+                                <mfrac>
+                                    <mrow><mi>k</mi><mo>·</mo><mi>φ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>+</mo><mn>1</mn></mrow>
+                                    <mi>e</mi>
+                                </mfrac>
+                            </math>
+                            <p>Prøv <var>k</var> = 1, 2, 3, …, indtil <var>k · φ(n) + 1</var> kan deles med <var>e</var> uden rest. Resultatet er <var>d</var>.</p>
+                        </details>
+                        <div class="actions"><button type="submit" class="primary">Tjek privat nøgle <span aria-hidden="true">→</span></button></div>
+                    </form>
+                </section>
+
+                <section data-stage="4" aria-labelledby="decrypt-title" hidden>
+                    <h2 id="decrypt-title" tabindex="-1">Dekryptér beskeden</h2>
+                    <p class="lead">Beskeden er krypteret med din offentlige nøgle. Brug din private nøgle til at læse den.</p>
+                    <p id="private-key" class="key-display"></p>
+                    <button id="load-cipher" class="primary" type="button">Hent krypteret besked</button>
+                    <div id="cipher-panel" hidden>
+                        <p class="field-label">Krypteret besked</p>
+                        <code id="ciphertext" class="ciphertext"></code>
+                        <div class="actions"><button id="decrypt" type="button" class="primary">Dekryptér med min private nøgle</button></div>
+                    </div>
+                    <div id="decoded-panel" hidden>
+                        <p class="field-label">Dekrypteret adgangskode</p>
+                        <output id="decoded" class="key-display decoded"></output>
+                        <div class="actions"><button id="continue" type="button" class="primary">Gå til døren <span aria-hidden="true">→</span></button></div>
+                    </div>
+                </section>
+
+                <section data-stage="5" aria-labelledby="door-title" hidden>
+                    <h2 id="door-title" tabindex="-1">Åbn døren</h2>
+                    <p class="lead">Indtast adgangskoden fra den dekrypterede besked.</p>
+                    <form id="victory-form">
+                        <label class="single-input"><span class="field-label">Adgangskode</span><input name="x" type="text" autocomplete="off" spellcheck="false" required></label>
+                        <div class="actions"><button type="submit" class="primary">Lås døren op <span aria-hidden="true">→</span></button></div>
+                    </form>
+                </section>
+
+                <section data-stage="6" aria-labelledby="success-title" hidden>
+                    <div class="success-mark" aria-hidden="true">✓</div>
+                    <h2 id="success-title" tabindex="-1">Døren er åben.</h2>
+                    <p class="lead">Du fandt adgangskoden og gennemførte RSA Escape Room.</p>
+                    <button type="button" class="primary" data-restart>Spil igen</button>
+                </section>
+
+                <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+            </article>
+
+            <aside class="results-panel" aria-labelledby="results-title">
+                <h2 id="results-title">Dine beregninger</h2>
+                <dl class="results">
+                    <div><dt><var>p</var></dt><dd data-result="p">—</dd></div>
+                    <div><dt><var>q</var></dt><dd data-result="q">—</dd></div>
+                    <div><dt><var>n</var></dt><dd data-result="n">—</dd></div>
+                    <div><dt><var>φ(n)</var></dt><dd data-result="phi">—</dd></div>
+                    <div><dt><var>e</var></dt><dd data-result="e">—</dd></div>
+                    <div><dt><var>d</var></dt><dd data-result="d">—</dd></div>
+                    <div class="result-key"><dt>Offentlig nøgle <var>(n, e)</var></dt><dd data-result="publicKey">—</dd></div>
+                    <div class="result-key"><dt>Privat nøgle <var>(n, d)</var></dt><dd data-result="privateKey">—</dd></div>
+                </dl>
+            </aside>
+        </div>
+        <noscript><p>Aktivér JavaScript for at spille RSA Escape Room.</p></noscript>
+    </main>
+</body>
+</html>
